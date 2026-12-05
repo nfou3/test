@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2236">
+<title>Geil Resolver CORS Test</title>
+<style>
+body{margin:0;padding:24px;background:#071b2c;color:#f3f6fa;font:16px Arial,sans-serif}
+main{max-width:760px;margin:0 auto;background:#0d2940;border:1px solid #294761;border-radius:16px;padding:22px}
+h1{font-size:22px;margin-top:0}
+button{background:#ed1745;color:white;border:0;border-radius:10px;padding:13px 18px;font-size:16px}
+#status{margin-top:18px;color:#b8c8d6;overflow-wrap:anywhere;white-space:pre-wrap}
+#result{margin-top:14px;padding:14px;background:#071b2c;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+a{color:#8ecbff}
+</style>
+</head>
+<body>
+<main>
+<h1>Geil Resolver – CORS Test</h1>
+<p>This page tests whether JavaScript running on this website can read the resolver's JSON response.</p>
+<button id="test">Test resolver</button>
+<div id="status">Ready. Press “Test resolver”.</div>
+<div id="result"></div>
+</main>
+<script>
+const resolver = "https://geil.to/live/resolve?region=GB&language=en&url=https%3A%2F%2Fgeil.to%2Flive%2Fplay%2F3569744547";
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+document.getElementById("test").addEventListener("click", async () => {
+  status.textContent = "Requesting resolver…";
+  result.textContent = "";
+  try {
+    const response = await fetch(resolver, { method: "GET", headers: { "Accept": "*/*" }, cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!data.url) throw new Error('The JSON response does not contain a "url" field.');
+    status.textContent = "SUCCESS: JavaScript can read the resolver response.";
+    result.textContent = "Stream URL:\n" + data.url + "\n\nFormat: " + (data.format || "unknown") + "\nName: " + (data.name || "unknown");
+  } catch (error) {
+    status.textContent = "FAILED: " + (error.message || String(error));
+    result.textContent = "If the browser console reports a CORS policy error, GitHub Pages hosting alone cannot fix it.";
+  }
+});
+</script>
+</body>
+</html>
